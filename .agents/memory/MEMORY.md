@@ -1,0 +1,1 @@
+- [Smart Money Platform Architecture](smart-money-arch.md) — JWT in localStorage, Gemini Vision multipart upload, contract-first OpenAPI pattern

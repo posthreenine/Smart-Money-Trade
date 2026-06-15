@@ -1,0 +1,190 @@
+Build a complete Smart Money AI Trading Platform from scratch.
+
+Use Google Gemini Vision.
+
+Do NOT use OpenAI.
+
+I already have a Gemini API key and will provide it later.
+
+GOAL
+
+Users upload trading chart screenshots and Gemini Vision analyzes the chart.
+
+TECH STACK
+
+Frontend:
+
+* React
+* TypeScript
+* Tailwind CSS
+* Shadcn UI
+
+Backend:
+
+* Node.js
+* Express
+
+Database:
+
+* PostgreSQL
+
+Authentication:
+
+* JWT
+
+FEATURES
+
+AUTHENTICATION
+
+Create:
+
+* Login
+* Register
+* Logout
+* Protected routes
+
+Create default admin account:
+
+Email:
+[admin@smartmoney.local](mailto:admin@smartmoney.local)
+
+Password:
+Admin123!
+
+DATABASE
+
+Tables:
+
+users
+analyses
+journal
+watchlist
+
+DASHBOARD
+
+Sidebar:
+
+* Dashboard
+* Analyzer
+* Journal
+* Statistics
+* Watchlist
+* Settings
+
+ANALYZER
+
+User uploads chart screenshots.
+
+User selects:
+
+* Pair
+* Timeframe
+
+Supported:
+
+XAUUSD
+EURUSD
+GBPUSD
+BTCUSD
+ETHUSD
+
+Timeframes:
+
+M1
+M5
+M15
+M30
+H1
+H4
+D1
+
+GEMINI VISION ANALYSIS
+
+Analyze chart screenshots using Gemini Vision.
+
+Detect:
+
+* SMC
+* ICT
+* BOS
+* CHOCH
+* MSS
+* Liquidity
+* Buy Side Liquidity
+* Sell Side Liquidity
+* Order Block
+* Breaker Block
+* Mitigation Block
+* Fair Value Gap
+* Supply Demand
+* Key Levels
+* Premium Zone
+* Discount Zone
+
+Generate:
+
+* Market Bias
+* Scalping Entry
+* Swing Entry
+* Stop Loss
+* TP1
+* TP2
+* TP3
+* Risk Reward Ratio
+* Confidence Score
+
+RULES
+
+Never generate random signals.
+
+Never use mock analysis.
+
+Never use fake entries.
+
+If confidence is low:
+
+Return:
+
+NO VALID SETUP FOUND
+
+instead of generating a trade setup.
+
+JOURNAL
+
+Store:
+
+* Pair
+* Timeframe
+* Entry
+* SL
+* TP
+* Result
+* Date
+
+STATISTICS
+
+Display:
+
+* Total Trades
+* Win Rate
+* Average RR
+* Profit Factor
+
+UI
+
+* TradingView style
+* Dark Theme
+* Mobile Responsive
+* Desktop Responsive
+
+REQUIREMENTS
+
+* Install all dependencies correctly.
+* Ensure pnpm install works.
+* Ensure pnpm build passes.
+* Ensure Preview loads.
+* Ensure Login works.
+* Ensure Register works.
+* Ensure Database works.
+
+After setup, tell me where to add my Gemini API key.

@@ -3,20 +3,30 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Smart Money AI Trading Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: analysis
+    description: Chart analysis operations
+  - name: journal
+    description: Trade journal operations
+  - name: statistics
+    description: Trading statistics
+  - name: watchlist
+    description: Watchlist operations
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +34,395 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # AUTH
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current authenticated user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ANALYSIS
+  /analyses:
+    get:
+      operationId: listAnalyses
+      tags: [analysis]
+      summary: List analyses for current user
+      responses:
+        "200":
+          description: List of analyses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Analysis"
+
+    post:
+      operationId: createAnalysis
+      tags: [analysis]
+      summary: Analyze a chart image using Gemini Vision
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/AnalysisInput"
+      responses:
+        "201":
+          description: Analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Analysis"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /analyses/{id}:
+    get:
+      operationId: getAnalysis
+      tags: [analysis]
+      summary: Get a single analysis
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Analysis"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    delete:
+      operationId: deleteAnalysis
+      tags: [analysis]
+      summary: Delete an analysis
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /analyses/recent:
+    get:
+      operationId: getRecentAnalyses
+      tags: [analysis]
+      summary: Get 5 most recent analyses
+      responses:
+        "200":
+          description: Recent analyses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Analysis"
+
+  # JOURNAL
+  /journal:
+    get:
+      operationId: listJournalEntries
+      tags: [journal]
+      summary: List journal entries
+      responses:
+        "200":
+          description: Journal entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/JournalEntry"
+
+    post:
+      operationId: createJournalEntry
+      tags: [journal]
+      summary: Create a journal entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JournalEntryInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalEntry"
+
+  /journal/{id}:
+    get:
+      operationId: getJournalEntry
+      tags: [journal]
+      summary: Get a journal entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Journal entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalEntry"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    patch:
+      operationId: updateJournalEntry
+      tags: [journal]
+      summary: Update a journal entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JournalEntryUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalEntry"
+
+    delete:
+      operationId: deleteJournalEntry
+      tags: [journal]
+      summary: Delete a journal entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # STATISTICS
+  /statistics:
+    get:
+      operationId: getStatistics
+      tags: [statistics]
+      summary: Get trading statistics for current user
+      responses:
+        "200":
+          description: Statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Statistics"
+
+  /statistics/pair-breakdown:
+    get:
+      operationId: getPairBreakdown
+      tags: [statistics]
+      summary: Get win/loss breakdown by pair
+      responses:
+        "200":
+          description: Pair breakdown
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PairStats"
+
+  # WATCHLIST
+  /watchlist:
+    get:
+      operationId: listWatchlist
+      tags: [watchlist]
+      summary: Get user watchlist
+      responses:
+        "200":
+          description: Watchlist
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WatchlistItem"
+
+    post:
+      operationId: addToWatchlist
+      tags: [watchlist]
+      summary: Add a pair to watchlist
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WatchlistItemInput"
+      responses:
+        "201":
+          description: Added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WatchlistItem"
+
+  /watchlist/{id}:
+    delete:
+      operationId: removeFromWatchlist
+      tags: [watchlist]
+      summary: Remove from watchlist
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Removed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+    patch:
+      operationId: updateWatchlistItem
+      tags: [watchlist]
+      summary: Update watchlist item note
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WatchlistItemUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WatchlistItem"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +433,286 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message
+
+    # AUTH SCHEMAS
+    RegisterInput:
+      type: object
+      required: [email, password, name]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+        name:
+          type: string
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [token, user]
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+
+    User:
+      type: object
+      required: [id, email, name, role, createdAt]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    # ANALYSIS SCHEMAS
+    AnalysisInput:
+      type: object
+      required: [pair, timeframe, image]
+      properties:
+        pair:
+          type: string
+        timeframe:
+          type: string
+        image:
+          type: string
+          format: binary
+
+    Analysis:
+      type: object
+      required: [id, userId, pair, timeframe, imageUrl, status, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        pair:
+          type: string
+        timeframe:
+          type: string
+        imageUrl:
+          type: string
+        status:
+          type: string
+        marketBias:
+          type: ["string", "null"]
+        detectedPatterns:
+          type: ["string", "null"]
+        scalpingEntry:
+          type: ["string", "null"]
+        swingEntry:
+          type: ["string", "null"]
+        stopLoss:
+          type: ["string", "null"]
+        tp1:
+          type: ["string", "null"]
+        tp2:
+          type: ["string", "null"]
+        tp3:
+          type: ["string", "null"]
+        riskRewardRatio:
+          type: ["string", "null"]
+        confidenceScore:
+          type: ["integer", "null"]
+        setupFound:
+          type: boolean
+        rawResponse:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    # JOURNAL SCHEMAS
+    JournalEntryInput:
+      type: object
+      required: [pair, timeframe, entryPrice, stopLoss, tp1, direction]
+      properties:
+        pair:
+          type: string
+        timeframe:
+          type: string
+        entryPrice:
+          type: string
+        stopLoss:
+          type: string
+        tp1:
+          type: string
+        tp2:
+          type: ["string", "null"]
+        tp3:
+          type: ["string", "null"]
+        direction:
+          type: string
+        result:
+          type: ["string", "null"]
+        pnl:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        analysisId:
+          type: ["integer", "null"]
+        tradeDate:
+          type: string
+          format: date-time
+
+    JournalEntryUpdate:
+      type: object
+      properties:
+        result:
+          type: ["string", "null"]
+        pnl:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        tp2:
+          type: ["string", "null"]
+        tp3:
+          type: ["string", "null"]
+
+    JournalEntry:
+      type: object
+      required: [id, userId, pair, timeframe, entryPrice, stopLoss, tp1, direction, tradeDate, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        pair:
+          type: string
+        timeframe:
+          type: string
+        entryPrice:
+          type: string
+        stopLoss:
+          type: string
+        tp1:
+          type: string
+        tp2:
+          type: ["string", "null"]
+        tp3:
+          type: ["string", "null"]
+        direction:
+          type: string
+        result:
+          type: ["string", "null"]
+        pnl:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        analysisId:
+          type: ["integer", "null"]
+        tradeDate:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+
+    # STATISTICS SCHEMAS
+    Statistics:
+      type: object
+      required: [totalTrades, wins, losses, winRate, averageRR, profitFactor, totalPnl]
+      properties:
+        totalTrades:
+          type: integer
+        wins:
+          type: integer
+        losses:
+          type: integer
+        winRate:
+          type: number
+        averageRR:
+          type: number
+        profitFactor:
+          type: number
+        totalPnl:
+          type: number
+
+    PairStats:
+      type: object
+      required: [pair, total, wins, losses, winRate]
+      properties:
+        pair:
+          type: string
+        total:
+          type: integer
+        wins:
+          type: integer
+        losses:
+          type: integer
+        winRate:
+          type: number
+
+    # WATCHLIST SCHEMAS
+    WatchlistItemInput:
+      type: object
+      required: [pair, timeframe]
+      properties:
+        pair:
+          type: string
+        timeframe:
+          type: string
+        note:
+          type: ["string", "null"]
+        alertPrice:
+          type: ["string", "null"]
+
+    WatchlistItemUpdate:
+      type: object
+      properties:
+        note:
+          type: ["string", "null"]
+        alertPrice:
+          type: ["string", "null"]
+
+    WatchlistItem:
+      type: object
+      required: [id, userId, pair, timeframe, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        pair:
+          type: string
+        timeframe:
+          type: string
+        note:
+          type: ["string", "null"]
+        alertPrice:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
